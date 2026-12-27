@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GOD FRIEND</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10152c;color:white;font-family:Tahoma,Arial}
+header{padding:22px;text-align:center;background:linear-gradient(120deg,#7138d8,#ed4caa);border-radius:0 0 25px 25px}
+header h1{margin:5px;font-size:32px;letter-spacing:2px}
+header p{margin:8px}
+.stats{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:15px}
+.stat{background:#252e50;padding:12px 18px;border-radius:15px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:12px}
+nav button{flex-shrink:0}
+button{border:0;border-radius:12px;padding:12px 17px;background:#8054ed;color:white;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.2)}
+button:disabled{opacity:.4}
+main{max-width:850px;margin:auto;padding:12px}
+.panel{background:#202947;border:1px solid #354267;border-radius:20px;padding:20px;margin:12px 0}
+h2{color:#c8a8ff}
+input,select{padding:12px;border-radius:10px;border:1px solid #64719b;background:#131b35;color:white;max-width:100%;margin:5px}
+input{width:220px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.item{background:#303c60;padding:13px;border-radius:14px;text-align:center}
+.item .emoji{font-size:35px}
+.item button{margin-top:8px;padding:8px}
+.avatar{font-size:60px;text-align:center;margin:12px}
+.muted{color:#aeb9d7;font-size:13px}
+#canvas{width:100%;height:300px;background:white;border-radius:12px;touch-action:none;cursor:crosshair}
+.question{font-size:22px;line-height:1.8;text-align:center;margin:25px 0}
+.options{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#message{padding:12px;color:#f8d77b}
+footer{text-align:center;padding:25px;color:#9ba9ce}
+</style>
+</head>
+<body>
+<header>
+<h1>🌟 GOD FRIEND 🌟</h1>
+<p>با دوستات بازی کن، بخند و جایزه بگیر!</p>
+</header>
+
+<div class="stats">
+ <div class="stat">💎 FI: <b id="fi">0</b></div>
+ <div class="stat">🪙 AA: <b id="aa">10</b></div>
+ <div class="stat">👤 <b id="playerName">Player</b></div>
+</div>
+
+<nav>
+<button onclick="show('home')">🏠 خانه</button>
+<button onclick="show('multi')">👥 چندنفره</button>
+<button onclick="show('solo')">🧠 تک‌نفره</button>
+<button onclick="show('draw')">🎨 نقاشی</button>
+<button onclick="show('shop')">🛍️ فروشگاه</button>
+<button onclick="show('skin')">👕 ساخت اسکین</button>
+<button onclick="show('profile')">👤 پروفایل</button>
+</nav>
+
+<main>
+<section id="home" class="page">
+<div class="panel">
+<h2>خوش اومدی به GOD FRIEND!</h2>
+<div class="avatar">😎</div>
+<p style="text-align:center">بهترین دوستات رو دعوت کن و ببین چقدر همدیگه رو می‌شناسید!</p>
+<div class="grid">
+<div class="item"><div class="emoji">👥</div>بازی گروهی</div>
+<div class="item"><div class="emoji">🧠</div>چالش ذهنی</div>
+<div class="item"><div class="emoji">🎨</div>نقاشی</div>
+<div class="item"><div class="emoji">💎</div>جایزه و فروشگاه</div>
+</div>
+</div>
+</section>
+
+<section id="multi" class="page hidden">
+<div class="panel">
+<h2>👥 بازی چندنفره</h2>
+<p>یک اتاق بساز یا با کد وارد اتاق دوستت شو.</p>
+<input id="roomName" placeholder="اسم بازیکن">
+<br>
+<button onclick="createRoom()">➕ ساخت اتاق</button>
+<input id="roomCode" placeholder="کد اتاق">
+<button onclick="joinRoom()">ورود به اتاق</button>
+<div id="roomInfo"></div>
+<div id="players"></div>
+</div>
+<div class="panel">
+<h2>💗 مسابقه شناخت دوستان</h2>
+<p>برای بازی واقعی گروهی، بازیکنان باید به سرور متصل باشند. این قسمت در نسخه فعلی نمونه محلی است.</p>
+<input id="favoriteFood" placeholder="غذای مورد علاقه من">
+<button onclick="saveFood()">ثبت جواب من</button>
+<div id="foodGame"></div>
+</div>
+</section>
+
+<section id="solo" class="page hidden">
+<div class="panel">
+<h2>🧠 کدام را ترجیح می‌دهی؟</h2>
+<div class="question" id="soloQuestion">آماده‌ای؟</div>
+<div class="options" id="soloOptions"></div>
+<p id="soloResult"></p>
+<button onclick="nextQuestion()">سؤال بعدی ➡️</button>
+</div>
+</section>
+
+<section id="draw" class="page hidden">
+<div class="panel">
+<h2>🎨 نقاشی و حدس</h2>
+<p>یک کلمه انتخاب کن و آن را نقاشی کن تا دوستت حدس بزند!</p>
+<p id="drawWord">موضوع: گربه 🐱</p>
+<canvas id="canvas" width="700" height="300"></canvas>
+<br><br>
+<label>رنگ:</label>
+<input type="color" id="brushColor" value="#222222">
+<label>ضخامت:</label>
+<input type="range" id="brushSize" min="2" max="20" value="5">
+<button onclick="clearCanvas()">پاک کردن</button>
+<button onclick="newWord()">کلمه جدید</button>
+<br><br>
+<input id="guess" placeholder="حدس تو چیست؟">
+<button onclick="checkGuess()">حدس بزن</button>
+<p id="drawResult"></p>
+<p class="muted">این نسخه نقاشی را روی همین دستگاه نمایش می‌دهد؛ اشتراک زنده نقاشی به اتصال سرور نیاز دارد.</p>
+</div>
+</section>
+
+<section id="shop" class="page hidden">
+<div class="panel">
+<h2>🛍️ فروشگاه GOD FRIEND</h2>
+<p>بیش از ۶۰ آیتم برای شخصیتت!</p>
+<div class="grid" id="shopItems"></div>
+</div>
+</section>
+
+<section id="skin" class="page hidden">
+<div class="panel">
+<h2>👕 سازنده اسکین</h2>
+<div class="avatar" id="skinPreview">😎</div>
+<label>صورت:</label>
+<select id="face" onchange="updateSkin()">
+<option>😎</option><option>😀</option><option>😈</option>
+<option>🥶</option><option>🤖</option><option>👽</option>
+<option>🐱</option><option>🦊</option><option>🐸</option>
+</select>
+<br>
+<label>لباس:</label>
+<select id="outfit" onchange="updateSkin()">
+<option>👕</option><option>🥋</option><option>👔</option>
+<option>🦸</option><option>👑</option><option>🧥</option>
+</select>
+<br>
+<label>رنگ لباس:</label>
+<input type="color" id="skinColor" value="#8855ee" onchange="updateSkin()">
+<br>
+<button onclick="saveSkin()">ذخیره اسکین</button>
+</div>
+</section>
+
+<section id="profile" class="page hidden">
+<div class="panel">
+<h2>👤 پروفایل</h2>
+<div class="avatar" id="profileAvatar">😎</div>
+<input id="newName" placeholder="اسم جدید">
+<button onclick="changeName()">تغییر اسم</button>
+<p>بازی‌های انجام شده: <b id="games">0</b></p>
+<p>آیتم‌های خریداری شده: <b id="ownedCount">0</b></p>
+<p class="muted">حساب کاربری این نسخه روی همین دستگاه ذخیره می‌شود. ورود با ایمیل و کد تأیید نیازمند سرویس احراز هویت است.</p>
+</div>
+</section>
+
+<div id="message"></div>
+</main>
+<footer>🌟 GOD FRIEND © 2026 | Make Friends, Have Fun!</footer>
+
+<script>
+const get=(k,d)=>JSON.parse(localStorage.getItem(k)||JSON.stringify(d));
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+let state=get('gf_state',{fi:0,aa:10,name:'Player',games:0,owned:[],skin:'😎'});
+let food=get('gf_food',{});
+let currentRoom='';
+let questionIndex=0;
+
+function update(){
+ document.getElementById('fi').textContent=state.fi;
+ document.getElementById('aa').textContent=state.aa;
+ document.getElementById('playerName').textContent=state.name;
+ document.getElementById('games').textContent=state.games;
+ document.getElementById('ownedCount').textContent=state.owned.length;
+ document.getElementById('profileAvatar').textContent=state.skin;
+ save('gf_state',state);
+}
+function msg(t){document.getElementById('message').textContent=t}
+function show(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+function changeName(){
+ const n=document.getElementById('newName').value.trim();
+ if(n){state.name=n;update();msg('اسم ذخیره شد!')}
+}
+function createRoom(){
+ const code=Math.random().toString(36).slice(2,7).toUpperCase();
+ currentRoom=code;
+ document.getElementById('roomInfo').innerHTML=
+ '<h3>اتاق ساخته شد: '+code+'</h3><p>کد را به دوستت بده!</p>';
+ document.getElementById('players').textContent='بازیکن: '+state.name;
+ msg('اتاق محلی ساخته شد. برای اتاق آنلاین به سرور نیاز داریم.');
+}
+function joinRoom(){
+ const code=document.getElementById('roomCode').value.trim().toUpperCase();
+ if(!code)return msg('کد اتاق را وارد کن!');
+ currentRoom=code;
+ document.getElementById('roomInfo').textContent='کد وارد شده: '+code;
+ msg('در نسخه نمایشی فقط اتاق محلی پشتیبانی می‌شود.');
+}
+function saveFood(){
+ const f=document.getElementById('favoriteFood').value.trim();
+ if(!f)return msg('اول غذای مورد علاقه‌ات را بنویس!');
+ food[state.name]=f;
+ save('gf_food',food);
+ document.getElementById('foodGame').textContent='جوابت ثبت شد!';
+ msg('جواب ذخیره شد.');
+}
+const questions=[
+['پیتزا 🍕 یا همبرگر 🍔؟','پیتزا','همبرگر'],
+['پرواز کردن 🪽 یا نامرئی شدن 👻؟','پرواز','نامرئی شدن'],
+['تابستان ☀️ یا زمستان ❄️؟','تابستان','زمستان'],
+['زندگی در آینده 🚀 یا گذشته 🏰؟','آینده','گذشته'],
+['سفر به ماه 🌙 یا اعماق دریا 🌊؟','ماه','دریا'],
+['گربه 🐱 یا سگ 🐶؟','گربه','سگ'],
+['قدرت زیاد 💪 یا سرعت زیاد ⚡؟','قدرت','سرعت'],
+['شیرینی 🍰 یا بستنی 🍦؟','شیرینی','بستنی'],
+['جنگل 🌳 یا ساحل 🏖️؟','جنگل','ساحل'],
+['بازی ویدیویی 🎮 یا فیلم 🎬؟','بازی','فیلم'],
+['یک میلیون دلار 💰 یا یک عمر سفر ✈️؟','پول','سفر'],
+['نامرئی شدن یا ذهن‌خوانی؟','نامرئی شدن','ذهن‌خوانی']
+];
+function nextQuestion(){
+ const q=questions[questionIndex%questions.length];
+ questionIndex++;
+ document.getElementById('soloQuestion').textContent=q[0];
+ const box=document.getElementById('soloOptions');
+ box.innerHTML='';
+ q.slice(1).forEach(a=>{
+ const b=document.createElement('button');
+ b.textContent=a;
+ b.onclick=()=>{
+ document.getElementById('soloResult').textContent='انتخاب تو: '+a+' ❤️';
+ state.aa+=1;state.games++;update();
+ };
+ box.appendChild(b);
+ });
+}
+nextQuestion();
+
+const emojis=['👑','🧢','🎩','👒','🕶️','🥽','👓','🎀','👕','🧥',
+'🥋','👔','👗','🩳','👖','🧤','🧣','🧦','👟','🥾',
+'👞','👠','👑','💎','💍','📿','🪽','🐉','🦋','⭐',
+'🌈','🔥','❄️','🌙','☀️','❤️','💜','💚','💙','🧡',
+'🛡️','⚔️','🎒','👜','🎧','🎸','🎮','🏆','🚀','🤖',
+'🐱','🐼','🦊','🐸','🦄','🐲','👻','😈','🤠','🥶'];
+const items=emojis.map((e,i)=>({
+id:i,name:['لباس','کلاه','اکسسوری','آیتم خاص'][i%4]+' شماره '+(i+1),
+emoji:e,price:10+(i%6)*10
+}));
+function renderShop(){
+ const box=document.getElementById('shopItems');box.innerHTML='';
+ items.forEach(item=>{
+ const owned=state.owned.includes(item.id);
+ const div=document.createElement('div');div.className='item';
+ div.innerHTML='<div class="emoji">'+item.emoji+'</div><b>'+item.name+'</b><p>💰 '+item.price+' AA</p>';
+ const b=document.createElement('button');
+ b.textContent=owned?'خریداری شده':'خرید';
+ b.disabled=owned;
+ b.onclick=()=>{
+ if(state.aa<item.price)return msg('AA کافی نداری!');
+ state.aa-=item.price;state.owned.push(item.id);
+ update();renderShop();msg('آیتم خریداری شد! 🎉');
+ };
+ div.appendChild(b);box.appendChild(div);
+ });
+}
+renderShop();
+
+function updateSkin(){
+ document.getElementById('skinPreview').textContent=
+ document.getElementById('face').value+
+ document.getElementById('outfit').value;
+ document.getElementById('skinPreview').style.background=
+ document.getElementById('skinColor').value;
+}
+function saveSkin(){
+ state.skin=document.getElementById('face').value;
+ document.getElementById('profileAvatar').textContent=state.skin;
+ update();msg('اسکین ذخیره شد!');
+}
+
+// Drawing
+const canvas=document.getElementById('canvas');
+const ctx=canvas.getContext('2d');
+let drawing=false;
+function position(e){
+ const r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)*canvas.width/r.width,
+ y:(e.clientY-r.top)*canvas.height/r.height};
+}
+canvas.addEventListener('pointerdown',e=>{
+ drawing=true;canvas.setPointerCapture(e.pointerId);
+ const p=position(e);ctx.beginPath();ctx.moveTo(p.x,p.y);
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drawing)return;
+ const p=position(e);
+ ctx.lineWidth=document.getElementById('brushSize').value;
+ ctx.strokeStyle=document.getElementById('brushColor').value;
+ ctx.lineCap='round';ctx.lineTo(p.x,p.y);ctx.stroke();
+});
+canvas.addEventListener('pointerup',()=>drawing=false);
+canvas.addEventListener('pointercancel',()=>drawing=false);
+function clearCanvas(){ctx.clearRect(0,0,canvas.width,canvas.height)}
+const words=['گربه','خانه','خورشید','ماشین','سیب','درخت','تلفن','ماهی','تاج','فضاپیما'];
+let word='گربه';
+function newWord(){
+ word=words[Math.floor(Math.random()*words.length)];
+ document.getElementById('drawWord').textContent='موضوع: '+word;
+ document.getElementById('guess').value='';
+ document.getElementById('drawResult').textContent='';
+ clearCanvas();
+}
+function checkGuess(){
+ if(document.getElementById('guess').value.trim()===word){
+ document.getElementById('drawResult').textContent='آفرین! درست حدس زدی 🎉';
+ state.fi+=1;state.games++;update();
+ }else{
+ document.getElementById('drawResult').textContent='اشتباه بود! دوباره تلاش کن.';
+ }
+}
+update();
+</script>
+</body>
+</html>
